@@ -12,15 +12,22 @@ The app listens to the microphone, isolates the low-frequency thump of the rope 
 - PySide6 (desktop UI)
 - sounddevice + numpy + scipy (audio capture and analysis)
 
+## Setup
+
+Managed with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+```
+
 ## Run
 
 ```bash
-pip install -r requirements.txt
-python main.py
+uv run python main.py
 ```
 
 ## Test
 
 ```bash
-python -m pytest tests/
+uv run pytest tests/
 ```
