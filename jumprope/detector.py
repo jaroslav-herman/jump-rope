@@ -19,10 +19,10 @@ class JumpDetector:
     def __init__(
         self,
         sample_rate: int = 16000,
-        low_hz: float = 100.0,
-        high_hz: float = 800.0,
-        threshold_factor: float = 4.0,
-        min_threshold: float = 0.01,
+        low_hz: float = 60.0,
+        high_hz: float = 900.0,
+        threshold_factor: float = 3.0,
+        min_threshold: float = 0.002,
         refractory_s: float = 0.28,
         noise_window_s: float = 2.0,
         frame_ms: float = 10.0,
@@ -74,7 +74,7 @@ class JumpDetector:
             self._buffer = self._buffer[self.frame_len :]
 
             filtered, self._zi = lfilter(self._b, self._a, frame, zi=self._zi)
-            energy = float(np.sqrt(np.mean(filtered * filtered)))
+            energy = float(np.max(np.abs(filtered)))
             now = self._time
             self._time += self.frame_len / self.sample_rate
 
@@ -122,7 +122,9 @@ class JumpDetector:
         if data.size == 0:
             return self.threshold_factor
         filtered = lfilter(self._b, self._a, data)
-        energies = np.sqrt(np.mean(filtered.reshape(-1, self.frame_len) ** 2, axis=1))
+        n_frames = data.size // self.frame_len
+        frames = filtered[: n_frames * self.frame_len].reshape(n_frames, self.frame_len)
+        energies = np.max(np.abs(frames), axis=1)
         peak = float(np.percentile(energies, 99))
         floor = float(np.median(energies))
         if floor <= 0:

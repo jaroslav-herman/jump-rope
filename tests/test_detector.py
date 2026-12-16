@@ -62,6 +62,20 @@ def test_reset_clears_state():
     assert detector.jumps_per_minute() == 0.0
 
 
+def test_detects_quiet_thumps_from_laptop_mic():
+    rng = np.random.default_rng(7)
+    interval = 0.5
+    total = int(SAMPLE_RATE * (15 * interval + 0.5))
+    signal = 0.0008 * rng.standard_normal(total)
+    for i in range(15):
+        start = int(i * interval * SAMPLE_RATE)
+        thump = make_thump(amp=0.04)
+        signal[start : start + thump.size] += thump
+    detector = JumpDetector(sample_rate=SAMPLE_RATE)
+    feed_in_chunks(detector, signal)
+    assert detector.count() == 15
+
+
 def test_calibrate_returns_sane_factor():
     detector = JumpDetector(sample_rate=SAMPLE_RATE)
     factor = detector.calibrate(make_signal(10, interval=0.5))
